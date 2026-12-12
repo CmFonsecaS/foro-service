@@ -23,6 +23,8 @@ public interface ForoService {
 
     List<PublicacionResponse> misPublicaciones(UsuarioActual usuario);
 
+    List<ComentarioResponse> misComentarios(UsuarioActual usuario);
+
     PublicacionResponse publicar(PublicacionRequest request, UsuarioActual usuario);
 
     PublicacionResponse editarPublicacion(Long idPublicacion, PublicacionRequest request, UsuarioActual usuario);

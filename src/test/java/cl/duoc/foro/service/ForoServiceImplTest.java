@@ -158,6 +158,20 @@ class ForoServiceImplTest {
     }
 
     @Test
+    void misComentariosIncluyeElTituloDeLaPublicacion() {
+        Comentario comentario = new Comentario();
+        comentario.setContenido("Buen tema");
+        comentario.setAutor(autor(2L, "Ana"));
+        comentario.setPublicacion(publicacion(10L, autor(3L, "Carlos"), EstadoContenido.ACTIVO));
+        when(comentarioRepository.buscarPorAutor(2L)).thenReturn(List.of(comentario));
+
+        var respuesta = service.misComentarios(ana);
+
+        assertEquals(1, respuesta.size());
+        assertEquals("Titulo", respuesta.get(0).tituloPublicacion());
+    }
+
+    @Test
     void tokenSinIdDeUsuarioEsRechazado() {
         UsuarioActual sinId = new UsuarioActual(null, "x@foro.test", "USUARIO");
 

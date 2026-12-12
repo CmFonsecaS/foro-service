@@ -67,6 +67,12 @@ public class ForoController {
         return foroService.misPublicaciones(UsuarioActual.desde(jwt));
     }
 
+    // GET: comentarios del usuario autenticado
+    @GetMapping("/mis-comentarios")
+    public List<ComentarioResponse> misComentarios(@AuthenticationPrincipal Jwt jwt) {
+        return foroService.misComentarios(UsuarioActual.desde(jwt));
+    }
+
     // POST: publicar un tema
     @PostMapping("/publicaciones")
     public ResponseEntity<PublicacionResponse> publicar(

@@ -108,6 +108,15 @@ public class ForoServiceImpl implements ForoService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<ComentarioResponse> misComentarios(UsuarioActual usuario) {
+        return comentarioRepository.buscarPorAutor(idDe(usuario))
+                .stream()
+                .map(mapper::toResponse)
+                .toList();
+    }
+
+    @Override
     @Transactional
     public PublicacionResponse publicar(PublicacionRequest request, UsuarioActual usuario) {
 
