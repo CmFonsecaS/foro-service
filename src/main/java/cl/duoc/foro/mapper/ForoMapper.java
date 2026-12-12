@@ -42,6 +42,7 @@ public class ForoMapper {
         return new ComentarioResponse(
             comentario.getIdComentario(),
             comentario.getPublicacion().getIdPublicacion(),
+            comentario.getPublicacion().getTitulo(),
             comentario.getContenido(),
             comentario.getAutor().getIdUsuario(),
             comentario.getAutor().getNombre(),
