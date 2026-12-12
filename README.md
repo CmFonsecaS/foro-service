@@ -22,6 +22,7 @@ Proyecto generado con el arquetipo `cl.duoc:foro-microservicio-arquetipo:1.0.0`.
 | GET | /api/foro/publicaciones | Buscar publicaciones activas (texto y categoría) | Público |
 | GET | /api/foro/publicaciones/{id} | Ver detalle de una publicación con sus comentarios | Público |
 | GET | /api/foro/mis-publicaciones | Listar las publicaciones propias | Autenticado |
+| GET | /api/foro/mis-comentarios | Listar los comentarios propios | Autenticado |
 | POST | /api/foro/publicaciones | Publicar un tema | Autenticado |
 | PUT | /api/foro/publicaciones/{id} | Editar una publicación propia | Autor |
 | DELETE | /api/foro/publicaciones/{id} | Eliminar una publicación propia | Autor |
@@ -97,12 +98,12 @@ El nombre, puerto y ruta de prueba del servicio se configuran en `ec2/service.en
 ## Pruebas con Postman
 
 La colección `postman/Foro-Online.postman_collection.json` cubre los tres microservicios del sistema:
-39 solicitudes y 41 validaciones automáticas, incluidos los casos de error 400, 401, 403, 404 y 409.
+43 solicitudes y 45 validaciones automáticas, incluidos los casos de error 400, 401, 403, 404 y 409.
 
 | Carpeta | Contenido |
 |---|---|
 | 0. Autenticación | Login de ADMIN, MODERADOR y USUARIO; credenciales incorrectas |
-| 1. usuarios-service | Registro, perfil, listado, cambio de rol, estado y eliminación |
+| 1. usuarios-service | Registro, recuperación de contraseña, perfil, listado, cambio de rol, estado y eliminación |
 | 2. foro-service | Búsqueda, detalle, publicación, edición y comentarios |
 | 3. administracion-service | Banear y reactivar publicaciones y comentarios; CRUD de categorías |
 | 4. Limpieza | Elimina los datos creados durante la prueba |
@@ -110,8 +111,9 @@ La colección `postman/Foro-Online.postman_collection.json` cubre los tres micro
 Uso:
 
 1. Importar la colección en Postman.
-2. Ajustar la variable de colección `baseUrl` con la URL pública de la instancia EC2
-   (la IP cambia si la instancia se reinicia).
+2. En local, `baseUrl` usa el frontend en ejecución (`http://localhost:4200`), que dirige cada ruta a su
+   microservicio. Para probar en AWS, cambiarla por la URL pública de la instancia EC2.
+   La recuperación de contraseña requiere `RECUPERACION_SIMULADA=true`.
 3. Ejecutar primero los logins de la carpeta `0. Autenticación`: guardan los tokens en variables
    que usan las demás solicitudes. También se puede ejecutar la colección completa con *Run collection*.
 
