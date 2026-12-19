@@ -37,7 +37,20 @@ Las publicaciones y comentarios baneados por moderación no se muestran en el fo
 .\mvnw.cmd clean test
 ```
 
-16 pruebas (1 omitida: prueba de contexto que requiere conexión a Oracle), sin fallos.
+38 pruebas (1 omitida: prueba de contexto que requiere conexión a Oracle), sin fallos.
+
+### Cobertura y SonarQube (local)
+
+`.\mvnw.cmd clean test` genera el reporte de JaCoCo en `target/site/jacoco/index.html`.
+Para analizar el proyecto, con SonarQube iniciado en http://localhost:9000 (PowerShell):
+
+```powershell
+$env:SONAR_HOST_URL = "http://localhost:9000"
+$env:SONAR_TOKEN = "<token>"
+.\mvnw.cmd clean verify sonar:sonar
+```
+
+El resultado queda en http://localhost:9000/dashboard?id=foro-service.
 
 ## Scripts SQL
 
