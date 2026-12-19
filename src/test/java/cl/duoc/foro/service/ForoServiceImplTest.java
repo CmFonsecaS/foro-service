@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -184,6 +185,99 @@ class ForoServiceImplTest {
         assertNull(usuario.idUsuario());
     }
 
+    @Test
+    void listaCategoriasOrdenadas() {
+        when(categoriaRepository.findAllByOrderByNombreAsc()).thenReturn(List.of(categoria(1L, "Arte")));
+
+        assertEquals("Arte", service.listarCategorias().get(0).nombre());
+    }
+
+    @Test
+    void verPublicacionIncluyeComentariosActivos() {
+        Publicacion deAna = publicacion(10L, autor(2L, "Ana"), EstadoContenido.ACTIVO);
+        when(publicacionRepository.findById(10L)).thenReturn(Optional.of(deAna));
+        when(comentarioRepository.buscarPorPublicacion(10L, EstadoContenido.ACTIVO))
+                .thenReturn(List.of(comentario(deAna, autor(3L, "Carlos"))));
+
+        var detalle = service.verPublicacion(10L);
+
+        assertEquals(new ForoMapper().toResponse(deAna, 1), detalle.publicacion());
+        assertEquals("Carlos", detalle.comentarios().get(0).autor());
+    }
+
+    @Test
+    void verPublicacionInexistenteLanza404() {
+        when(publicacionRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(RecursoNoEncontradoException.class, () -> service.verPublicacion(99L));
+    }
+
+    @Test
+    void misPublicacionesIncluyenLaCantidadDeComentarios() {
+        when(publicacionRepository.buscarPorAutor(2L)).thenReturn(
+                List.of(publicacion(10L, autor(2L, "Ana"), EstadoContenido.ACTIVO)));
+        when(comentarioRepository.countByPublicacionIdPublicacionAndEstado(10L, EstadoContenido.ACTIVO))
+                .thenReturn(3L);
+
+        assertEquals(3, service.misPublicaciones(ana).get(0).cantidadComentarios());
+    }
+
+    @Test
+    void autorEditaSuPublicacion() {
+        when(publicacionRepository.findById(10L)).thenReturn(
+                Optional.of(publicacion(10L, autor(2L, "Ana"), EstadoContenido.ACTIVO)));
+        when(categoriaRepository.findById(5L)).thenReturn(Optional.of(categoria(5L, "Ciencia")));
+
+        PublicacionResponse respuesta = service.editarPublicacion(
+                10L, new PublicacionRequest(" Titulo nuevo ", "Contenido nuevo", 5L), ana);
+
+        assertEquals("Titulo nuevo", respuesta.titulo());
+        assertEquals("Ciencia", respuesta.categoria());
+    }
+
+    @Test
+    void comentarAsignaElAutorDelToken() {
+        when(publicacionRepository.findById(10L)).thenReturn(
+                Optional.of(publicacion(10L, autor(2L, "Ana"), EstadoContenido.ACTIVO)));
+        when(autorRepository.findById(3L)).thenReturn(Optional.of(autor(3L, "Carlos")));
+
+        var respuesta = service.comentar(10L, new ComentarioRequest(" Buen tema "), carlos);
+
+        assertEquals("Buen tema", respuesta.contenido());
+        assertEquals("Carlos", respuesta.autor());
+    }
+
+    @Test
+    void comentarConUsuarioEliminadoLanza404() {
+        when(publicacionRepository.findById(10L)).thenReturn(
+                Optional.of(publicacion(10L, autor(2L, "Ana"), EstadoContenido.ACTIVO)));
+        when(autorRepository.findById(3L)).thenReturn(Optional.empty());
+
+        assertThrows(RecursoNoEncontradoException.class,
+                () -> service.comentar(10L, new ComentarioRequest("Hola"), carlos));
+    }
+
+    @Test
+    void soloElAutorOUnAdministradorEliminanUnComentario() {
+        Comentario deAna = comentario(
+                publicacion(10L, autor(3L, "Carlos"), EstadoContenido.ACTIVO), autor(2L, "Ana"));
+        when(comentarioRepository.findById(5L)).thenReturn(Optional.of(deAna));
+
+        assertThrows(AccesoDenegadoException.class, () -> service.eliminarComentario(5L, carlos));
+        verify(comentarioRepository, never()).delete(any());
+
+        service.eliminarComentario(5L, ana);
+        service.eliminarComentario(5L, admin);
+        verify(comentarioRepository, times(2)).delete(deAna);
+    }
+
+    @Test
+    void eliminarComentarioInexistenteLanza404() {
+        when(comentarioRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(RecursoNoEncontradoException.class, () -> service.eliminarComentario(99L, ana));
+    }
+
     // ===== Datos de prueba =====
 
     private static Categoria categoria(Long id, String nombre) {
@@ -209,6 +303,14 @@ class ForoServiceImplTest {
         publicacion.setCategoria(categoria(1L, "Tecnologia"));
         publicacion.setEstado(estado);
         return publicacion;
+    }
+
+    private static Comentario comentario(Publicacion publicacion, Autor autor) {
+        Comentario comentario = new Comentario();
+        comentario.setContenido("Comentario");
+        comentario.setPublicacion(publicacion);
+        comentario.setAutor(autor);
+        return comentario;
     }
 
     private static void asignar(Object objeto, String campo, Object valor) {
